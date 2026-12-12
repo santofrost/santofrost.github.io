@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Santofrost — Indie Mobile Games | The Imposter</title>
+  <meta name="description" content="Santofrost — Desarrollador indie de juegos móviles. Descubre The Imposter, el juego local de deducción social para jugar en grupo con un solo móvil." />
+  <meta name="theme-color" content="#0D1117" />
+  <!-- Tipografías exactas del diseño (Cinzel + Inter para textos largos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D1117;
+      --surface: #161B22;
+      --surface-glass: rgba(22, 27, 34, 0.72);
+      --border: #30363D;
+      --cyan: #00F2FE;
+      --red: #FF2A6D;
+      --orange: #FF9E00;
+      --violet: #7F00FF;
+      --pink: #E040FB;
+      --amber: #FFB300;
+      --text-primary: #F0F6FC;
+      --text-secondary: #8B949E;
+      --text-muted: #484F58;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    /* Fondo cibernético con cuadrícula sutil y orbes neón */
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: -2;
+    }
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.18;
+      pointer-events: none;
+      z-index: -1;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: var(--cyan);
+      top: -120px;
+      left: -100px;
+    }
+    .orb-2 {
+      width: 460px;
+      height: 460px;
+      background: var(--violet);
+      top: 35%;
+      right: -160px;
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 360px;
+      height: 360px;
+      background: var(--red);
+      bottom: -120px;
+      left: 25%;
+      animation-delay: -8s;
+    }
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(30px, 24px) scale(1.08); }
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    /* Barra superior */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(13, 17, 23, 0.78);
+      border-bottom: 1px solid rgba(48, 54, 61, 0.7);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(127, 0, 255, 0.28));
+      border: 1px solid rgba(0, 242, 254, 0.55);
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--cyan);
+      box-shadow: 0 0 18px rgba(0, 242, 254, 0.25);
+    }
+    .brand-name {
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s ease;
+    }
+    .nav-links a:hover {
+      color: var(--cyan);
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lang-btn.active {
+      background: rgba(0, 242, 254, 0.16);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(0, 242, 254, 0.45);
+    }
+    /* GlassCard */
+    .glass-card {
+      background: var(--surface-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 242, 254, 0.45);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(0, 242, 254, 0.08);
+    }
+    /* NeonButton */
+    .neon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border-radius: 14px;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--cyan);
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.22), rgba(0, 242, 254, 0.08));
+      color: var(--text-primary);
+      box-shadow: 0 0 22px rgba(0, 242, 254, 0.25);
+      transition: all 0.25s ease;
+    }
+    .neon-btn:hover {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.35), rgba(0, 242, 254, 0.14));
+      box-shadow: 0 0 32px rgba(0, 242, 254, 0.48);
+      transform: translateY(-2px);
+    }
+    .neon-btn-secondary {
+      border-color: var(--border);
+      background: rgba(22, 27, 34, 0.85);
+      color: var(--text-secondary);
+      box-shadow: none;
+    }
+    .neon-btn-secondary:hover {
+      border-color: rgba(127, 0, 255, 0.7);
+      color: var(--text-primary);
+      background: rgba(127, 0, 255, 0.14);
+      box-shadow: 0 0 24px rgba(127, 0, 255, 0.28);
+    }
+    /* Hero */
+    .hero {
+      padding: 76px 0 64px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      background: rgba(0, 242, 254, 0.08);
+      color: var(--cyan);
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5vw, 56px);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: 2px;
+      margin-bottom: 18px;
+      background: linear-gradient(120deg, #FFFFFF 20%, var(--cyan) 65%, var(--pink) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 16px;
+      color: var(--text-secondary);
+      max-width: 540px;
+      margin-bottom: 30px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    /* Tarjeta interactiva "Mantén pulsado para revelar" */
+    .secret-demo {
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: pointer;
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      box-shadow: 0 0 40px rgba(0, 242, 254, 0.1), inset 0 0 30px rgba(0, 242, 254, 0.04);
+    }
+    .secret-demo.revealed {
+      border-color: var(--red);
+      box-shadow: 0 0 46px rgba(255, 42, 109, 0.25), inset 0 0 34px rgba(255, 42, 109, 0.08);
+    }
+    .demo-tag {
+      font-family: 'Cinzel', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      color: var(--cyan);
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .secret-demo.revealed .demo-tag {
+      color: var(--red);
+    }
+    .demo-orb {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.22), rgba(0, 242, 254, 0.02));
+      border: 1.5px solid rgba(0, 242, 254, 0.65);
+      box-shadow: 0 0 28px rgba(0, 242, 254, 0.28);
+      transition: all 0.25s ease;
+    }
+    .secret-demo.revealed .demo-orb {
+      background: radial-gradient(circle, rgba(255, 42, 109, 0.26), rgba(255, 42, 109, 0.03));
+      border-color: var(--red);
+      box-shadow: 0 0 32px rgba(255, 42, 109, 0.45);
+      transform: scale(1.06);
+    }
+    .demo-word {
+      font-family: 'Cinzel', serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      margin-bottom: 8px;
+      color: var(--text-primary);
+    }
+    .demo-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      min-height: 40px;
+    }
+    .demo-hint {
+      margin-top: 18px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      width: 100%;
+    }
+    /* Secciones */
+    section {
+      padding: 56px 0;
+    }
+    .section-header {
+      margin-bottom: 32px;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 2.2px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    .section-heading {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--text-primary);
+    }
+    /* Tarjetas de Apps */
+    .apps-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 24px;
+    }
+    .app-card {
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      position: relative;
+      overflow: hidden;
+    }
+    .app-card-featured {
+      border-color: rgba(0, 242, 254, 0.32);
+    }
+    .app-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .app-identity {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .app-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #161B22, #0D1117);
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 242, 254, 0.25);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .app-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--text-primary);
+    }
+    .app-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+    .status-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(0, 242, 254, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+    }
+    .status-badge-soon {
+      background: rgba(127, 0, 255, 0.14);
+      color: var(--pink);
+      border-color: rgba(224, 64, 251, 0.4);
+    }
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: rgba(48, 54, 61, 0.45);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 10px;
+    }
+    .app-card-soon {
+      border-style: dashed;
+      border-color: rgba(127, 0, 255, 0.45);
+      background: rgba(22, 27, 34, 0.48);
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .app-card-soon:hover {
+      border-color: var(--pink);
+      box-shadow: 0 0 28px rgba(224, 64, 251, 0.12);
+    }
+    /* Grid de Roles */
+    .roles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 16px;
+    }
+    .role-card {
+      padding: 22px 20px;
+      border-top: 2px solid var(--role-color, var(--cyan));
+    }
+    .role-card:hover {
+      border-color: var(--role-color, var(--cyan));
+      transform: translateY(-4px);
+    }
+    .role-badge {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--role-color);
+      margin-bottom: 8px;
+    }
+    .role-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    /* Footer */
+    footer {
+      margin-top: 40px;
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+    .footer-links a:hover {
+      color: var(--cyan);
+    }
+    @media (max-width: 860px) {
+      .hero-grid,
+      .apps-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero {
+        padding: 48px 0 36px;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <div class="brand-mark">SF</div>
+        <span class="brand-name">Santofrost</span>
+      </a>
+      <div class="nav-right">
+        <nav class="nav-links">
+          <a href="#apps" data-i18n="navApps">Aplicaciones</a>
+          <a href="#roles" data-i18n="navRoles">Roles</a>
+          <a href="#contact" data-i18n="navContact">Contacto</a>
+        </nav>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" id="btn-es" type="button" onclick="setLang('es')">ES</button>
+          <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">
+            <span class="eyebrow-dot"></span>
+            <span data-i18n="eyebrow">Estudio Indie de Juegos Móviles</span>
+          </div>
+          <h1 data-i18n="heroTitle">Juegos sociales diseñados para jugar en persona</h1>
+          <p data-i18n="heroDesc">
+            Creamos experiencias rápidas, elegantes y sin fricción para reunir a amigos y familia alrededor de un solo móvil. Descubre nuestro primer lanzamiento oficial: <strong>The Imposter</strong>.
+          </p>
+          <div class="hero-actions">
+            <a class="neon-btn" href="https://play.google.com/store/apps/details?id=com.theimposter.game" target="_blank" rel="noopener noreferrer">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
+              </svg>
+              <span data-i18n="ctaPlay">Descargar en Google Play</span>
+            </a>
+            <a class="neon-btn neon-btn-secondary" href="#apps" data-i18n="ctaApps">Ver aplicaciones</a>
+          </div>
+        </div>
+        <!-- Tarjeta interactiva inspirada en SecretPassScreen -->
+        <div class="glass-card secret-demo" id="secretCard" role="button" tabindex="0" aria-label="Secret card preview">
+          <div class="demo-tag" id="demoTag" data-i18n="demoTagHidden">REVELACIÓN SECRETA</div>
+          <div class="demo-orb" id="demoOrb">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--cyan)" id="demoIcon">
+              <path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04.054-.09A13.916 13.916 0 0 0 8 11a4 4 0 1 1 8 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0 0 15.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 0 0 8 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"/>
+            </svg>
+          </div>
+          <div class="demo-word" id="demoWord">•••••••</div>
+          <p class="demo-sub" id="demoSub" data-i18n="demoSubHidden">Mantén pulsada esta tarjeta para descubrir tu palabra secreta sin que nadie mire.</p>
+          <span class="demo-hint" id="demoHint" data-i18n="demoHint">MANTÉN PULSADO AQUÍ</span>
+        </div>
+      </div>
+    </section>
+    <!-- APLICACIONES -->
+    <section id="apps">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title" data-i18n="appsEyebrow">PORTFOLIO</div>
+          <h2 class="section-heading" data-i18n="appsHeading">Aplicaciones desarrolladas</h2>
+        </div>
+        <div class="apps-grid">
+          <!-- App 1: The Imposter -->
+          <article class="glass-card app-card app-card-featured">
+            <div>
+              <div class="app-top">
+                <div class="app-identity">
+                  <div class="app-icon">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00F2FE" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                      <circle cx="12" cy="12" r="3" stroke="#FF2A6D"/>
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="app-title">THE IMPOSTER</h3>
+                    <div class="app-meta" data-i18n="appMeta">Deducción social · Pass &amp; Play · Android</div>
+                  </div>
+                </div>
+                <span class="status-badge" data-i18n="badgeLive">Disponible</span>
+              </div>
+              <p style="color: var(--text-secondary); margin-top: 18px; font-size: 15px;" data-i18n="appDesc">
+                Un solo dispositivo pasa de mano en mano. Cada jugador recibe una palabra secreta según su facción: da pistas de una sola palabra, debate en grupo y desenmascara al impostor antes de que se infiltre entre los discípulos.
+              </p>
+              <div class="feature-pills" style="margin-top: 20px;">
+                <span class="pill" data-i18n="pill1">3+ jugadores</span>
+                <span class="pill" data-i18n="pill2">5 roles únicos</span>
+                <span class="pill" data-i18n="pill3">100% Offline</span>
+                <span class="pill" data-i18n="pill4">Categorías personalizadas</span>
+                <span class="pill" data-i18n="pill5">Español &amp; English</span>
+              </div>
+            </div>
+            <div>
+              <a class="neon-btn" href="https://play.google.com/store/apps/details?id=com.theimposter.game" target="_blank" rel="noopener noreferrer" data-i18n="ctaOpenPlay">
+                Ver en Google Play
+              </a>
+            </div>
+          </article>
+          <!-- Próxima App -->
+          <article class="glass-card app-card app-card-soon">
+            <span class="status-badge status-badge-soon" data-i18n="badgeSoon">Próximamente</span>
+            <h3 class="font-display" style="font-size: 20px; letter-spacing: 1.4px;" data-i18n="nextTitle">NUEVOS PROYECTOS</h3>
+            <p style="color: var(--text-secondary); font-size: 14px; max-width: 260px;" data-i18n="nextDesc">
+              Seguimos diseñando nuevos juegos sociales y apps minimalistas con estética neón. Muy pronto aquí.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <!-- ROLES DE THE IMPOSTER -->
+    <section id="roles">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-title" data-i18n="rolesEyebrow">THE IMPOSTER · FACCIONES</div>
+          <h2 class="section-heading" data-i18n="rolesHeading">5 roles para darle la vuelta a cada partida</h2>
+        </div>
+        <div class="roles-grid">
+          <div class="glass-card role-card" style="--role-color: var(--cyan);">
+            <span class="role-badge" data-i18n="roleDisciple">Discípulo</span>
+            <p data-i18n="roleDiscipleDesc">Conoce la palabra real. Da pistas sutiles para encontrar aliados sin delatarla.</p>
+          </div>
+          <div class="glass-card role-card" style="--role-color: var(--red);">
+            <span class="role-badge" data-i18n="roleImposter">Impostor</span>
+            <p data-i18n="roleImposterDesc">Recibe una palabra parecida sin saber que es el infiltrado. Si le atrapan, tiene una última oportunidad.</p>
+          </div>
+          <div class="glass-card role-card" style="--role-color: var(--orange);">
+            <span class="role-badge" data-i18n="roleAccomplice">Cómplice</span>
+            <p data-i18n="roleAccompliceDesc">Conoce la palabra real y sabe quién es el Impostor. Su misión es desviar sospechas.</p>
+          </div>
+          <div class="glass-card role-card" style="--role-color: var(--violet);">
+            <span class="role-badge" data-i18n="roleInvestigator">Investigador</span>
+            <p data-i18n="roleInvestigatorDesc">No recibe ninguna palabra. Debe improvisar, escuchar pistas y deducir el secreto.</p>
+          </div>
+          <div class="glass-card role-card" style="--role-color: var(--pink);">
+            <span class="role-badge" data-i18n="roleInformant">Informante</span>
+            <p data-i18n="roleInformantDesc">Conoce la palabra secreta y ayuda en secreto al Investigador a sobrevivir y descifrarla.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="contact">
+    <div class="container footer-inner">
+      <div>
+        <strong class="font-display" style="letter-spacing: 1.5px; color: var(--text-primary);">SANTOFROST</strong>
+        <span style="margin-left: 10px;" data-i18n="footerCopy">© 2026 · Juegos indie hechos con pasión.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://play.google.com/store/apps/details?id=com.theimposter.game" target="_blank" rel="noopener noreferrer">Google Play</a>
+        <a href="https://github.com/santofrost" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="mailto:santo.frost@gmail.com" data-i18n="footerContact">Contacto</a>
+        <a href="/app-ads.txt">app-ads.txt</a>
+      </div>
+    </div>
+  </footer>
+  <script>
+    const translations = {
+      es: {
+        navApps: 'Aplicaciones',
+        navRoles: 'Roles',
+        navContact: 'Contacto',
+        eyebrow: 'Estudio Indie de Juegos Móviles',
+        heroTitle: 'Juegos sociales diseñados para jugar en persona',
+        heroDesc: 'Creamos experiencias rápidas, elegantes y sin fricción para reunir a amigos y familia alrededor de un solo móvil. Descubre nuestro primer lanzamiento oficial: <strong>The Imposter</strong>.',
+        ctaPlay: 'Descargar en Google Play',
+        ctaApps: 'Ver aplicaciones',
+        demoTagHidden: 'REVELACIÓN SECRETA',
+        demoTagRevealed: 'TU PALABRA SECRETA',
+        demoSubHidden: 'Mantén pulsada esta tarjeta para descubrir tu palabra secreta sin que nadie mire.',
+        demoSubRevealed: 'Da una pista de una sola palabra... pero no confíes en nadie.',
+        demoHint: 'MANTÉN PULSADO AQUÍ',
+        demoHintRevealed: 'SUELTA PARA OCULTAR',
+        demoWordRevealed: 'ECLIPSE',
+        appsEyebrow: 'PORTFOLIO',
+        appsHeading: 'Aplicaciones desarrolladas',
+        appMeta: 'Deducción social · Pass & Play · Android',
+        badgeLive: 'Disponible',
+        appDesc: 'Un solo dispositivo pasa de mano en mano. Cada jugador recibe una palabra secreta según su facción: da pistas de una sola palabra, debate en grupo y desenmascara al impostor antes de que se infiltre entre los discípulos.',
+        pill1: '3+ jugadores',
+        pill2: '5 roles únicos',
+        pill3: '100% Offline',
+        pill4: 'Categorías personalizadas',
+        pill5: 'Español & English',
+        ctaOpenPlay: 'Ver en Google Play',
+        badgeSoon: 'Próximamente',
+        nextTitle: 'NUEVOS PROYECTOS',
+        nextDesc: 'Seguimos diseñando nuevos juegos sociales y apps minimalistas con estética neón. Muy pronto aquí.',
+        rolesEyebrow: 'THE IMPOSTER · FACCIONES',
+        rolesHeading: '5 roles para darle la vuelta a cada partida',
+        roleDisciple: 'Discípulo',
+        roleDiscipleDesc: 'Conoce la palabra real. Da pistas sutiles para encontrar aliados sin delatarla.',
+        roleImposter: 'Impostor',
+        roleImposterDesc: 'Recibe una palabra parecida sin saber que es el infiltrado. Si le atrapan, tiene una última oportunidad.',
+        roleAccomplice: 'Cómplice',
+        roleAccompliceDesc: 'Conoce la palabra real y sabe quién es el Impostor. Su misión es desviar sospechas.',
+        roleInvestigator: 'Investigador',
+        roleInvestigatorDesc: 'No recibe ninguna palabra. Debe improvisar, escuchar pistas y deducir el secreto.',
+        roleInformant: 'Informante',
+        roleInformantDesc: 'Conoce la palabra secreta y ayuda en secreto al Investigador a sobrevivir y descifrarla.',
+        footerCopy: '© 2026 · Juegos indie hechos con pasión.',
+        footerContact: 'Contacto'
+      },
+      en: {
+        navApps: 'Apps',
+        navRoles: 'Roles',
+        navContact: 'Contact',
+        eyebrow: 'Indie Mobile Game Studio',
+        heroTitle: 'Social games crafted to be played together',
+        heroDesc: 'We build fast, sleek, zero-friction games to gather friends and family around a single phone. Meet our first official release: <strong>The Imposter</strong>.',
+        ctaPlay: 'Get it on Google Play',
+        ctaApps: 'Explore apps',
+        demoTagHidden: 'SECRET REVEAL',
+        demoTagRevealed: 'YOUR SECRET WORD',
+        demoSubHidden: 'Press and hold this card to peek at your secret word without anyone seeing.',
+        demoSubRevealed: 'Give a one-word clue... and trust no one at the table.',
+        demoHint: 'PRESS & HOLD HERE',
+        demoHintRevealed: 'RELEASE TO HIDE',
+        demoWordRevealed: 'ECLIPSE',
+        appsEyebrow: 'PORTFOLIO',
+        appsHeading: 'Published & upcoming apps',
+        appMeta: 'Social Deduction · Pass & Play · Android',
+        badgeLive: 'Live now',
+        appDesc: 'Pass a single phone around the group. Every player receives a secret word based on their faction: give one-word clues, debate face-to-face, and expose the imposter before they blend in.',
+        pill1: '3+ players',
+        pill2: '5 unique roles',
+        pill3: '100% Offline',
+        pill4: 'Custom categories',
+        pill5: 'English & Español',
+        ctaOpenPlay: 'View on Google Play',
+        badgeSoon: 'Coming Soon',
+        nextTitle: 'NEXT PROJECTS',
+        nextDesc: 'More social party games and neon-styled apps are already in the works. Stay tuned.',
+        rolesEyebrow: 'THE IMPOSTER · FACTIONS',
+        rolesHeading: '5 roles to twist every single round',
+        roleDisciple: 'Disciple',
+        roleDiscipleDesc: 'Knows the true word. Gives clever clues to find allies without exposing it.',
+        roleImposter: 'Imposter',
+        roleImposterDesc: 'Gets a closely related word without knowing they are the outsider. One final guess if caught.',
+        roleAccomplice: 'Accomplice',
+        roleAccompliceDesc: 'Knows the real word and who the Imposter is. Diverts suspicion to protect them.',
+        roleInvestigator: 'Investigator',
+        roleInvestigatorDesc: 'Receives no word at all. Must bluff, listen closely, and deduce the secret.',
+        roleInformant: 'Informant',
+        roleInformantDesc: 'Knows the secret word and subtly helps the Investigator survive and crack it.',
+        footerCopy: '© 2026 · Indie games built with care.',
+        footerContact: 'Contact'
+      }
+    };
+    let currentLang = navigator.language && navigator.language.toLowerCase().startsWith('es') ? 'es' : 'en';
+    let isRevealed = false;
+    const card = document.getElementById('secretCard');
+    const demoTag = document.getElementById('demoTag');
+    const demoWord = document.getElementById('demoWord');
+    const demoSub = document.getElementById('demoSub');
+    const demoHint = document.getElementById('demoHint');
+    const demoIcon = document.getElementById('demoIcon');
+    function updateSecretCard() {
+      const t = translations[currentLang];
+      card.classList.toggle('revealed', isRevealed);
+      demoTag.textContent = isRevealed ? t.demoTagRevealed : t.demoTagHidden;
+      demoWord.textContent = isRevealed ? t.demoWordRevealed : '•••••••';
+      demoSub.textContent = isRevealed ? t.demoSubRevealed : t.demoSubHidden;
+      demoHint.textContent = isRevealed ? t.demoHintRevealed : t.demoHint;
+      demoIcon.style.color = isRevealed ? 'var(--red)' : 'var(--cyan)';
+    }
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      const t = translations[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.innerHTML = t[key];
+      });
+      updateSecretCard();
+    }
+    function revealStart(e) {
+      e.preventDefault();
+      isRevealed = true;
+      updateSecretCard();
+    }
+    function revealEnd() {
+      isRevealed = false;
+      updateSecretCard();
+    }
+    card.addEventListener('pointerdown', revealStart);
+    window.addEventListener('pointerup', revealEnd);
+    window.addEventListener('pointercancel', revealEnd);
+    card.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.code === 'Enter') revealStart(e);
+    });
+    card.addEventListener('keyup', revealEnd);
+    setLang(currentLang);
+  </script>
+</body>
+</html>
